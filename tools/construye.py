@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construye LIJA: recursos -> comprime -> ensambla -> build/lija.po
+"""Construye LEMONGRIND: recursos -> comprime -> ensambla -> build/lemongrind.po
 Uso: tools/construye.py   (el Python con numpy y pillow: /tmp/a2venv/bin/python)"""
 import os,sys,subprocess,hashlib,importlib
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); os.chdir(R); sys.path[:0]=['tools','tools/niveles']
@@ -55,7 +55,7 @@ def main():
     B=lambda n:open(f'build/{n}.bin','rb').read()
     boot=B('boot'); po=bytearray(143360); po[:512]=boot[:512]; po[2048:2560]=boot[256:512]+boot[768:1024]     # sectores fisicos 1 y 3 = bloque 4
     q=B('main').ljust(NNUC*4096,b'\0')+B('lcd2')+(B('lce')+B('vec'))+B('lcd1'); assert len(q)==(NNUC+4)*4096,len(q); po[4096:4096+len(q)]=q
-    po[ini*512:ini*512+len(dat)]=dat; open('build/lija.po','wb').write(po)
+    po[ini*512:ini*512+len(dat)]=dat; open('build/lemongrind.po','wb').write(po)
     import re
     S={m[1]:(int(m[2],16),int(m[4],16)) for m in re.finditer(r'^(\w+)\s+([0-9A-F]{6})\s+([0-9A-F]{6})\s+([0-9A-F]{6})\s+\w+$',open('build/main.map').read(),re.M)}
     print('  memoria:',', '.join(f'{k} {v[1]}' for k,v in S.items()),f'| MAIN de 14336, LC+LCBSS de 8186, LCD1 de 4096')

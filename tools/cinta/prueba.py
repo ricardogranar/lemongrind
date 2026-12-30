@@ -9,7 +9,7 @@ import concurrent.futures as cf,os,re,subprocess,sys,tempfile,wave
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..')); os.chdir(R); sys.path[:0]=['tools','tools/hw']
 from alargar import cabeceras
 from driver import Juego
-HW='build/hw/emuhw'; fallos=[]; T=tempfile.mkdtemp(prefix='lijacinta')
+HW='build/hw/emuhw'; fallos=[]; T=tempfile.mkdtemp(prefix='lgcinta')
 ENC='run 100\nreset\nrun 20\n'; LOAD='type LOAD\\n\nrun 25\n'                       # Ctrl-Reset para salir de la espera del disco, y LOAD
 def nota(ok,t): print(('  bien   ' if ok else '  FALLA  ')+t,flush=True); ok or fallos.append(t); return ok
 def sectores(a,b): return [(s//16,s%16) for s in range(560) if a[s*256:s*256+256]!=b[s*256:s*256+256]] if len(a)==len(b) else ['tamano']
@@ -69,7 +69,7 @@ def limites(wav,dsk,j):
             print(f'  {par}: '+', '.join(f'{v} {"si" if m==[] else "NO" if m is None else "MAL"}' for v,(m,_) in zip(V,x.map(lambda v:graba(wav,dsk,f'{par}={v}'),V))),flush=True)
 def main():
     a=sys.argv[1:]; opt=lambda k,d:(a.pop(a.index(k)+1),a.remove(k))[0] if k in a else d
-    web=opt('--web','web'); j=int(opt('-j',3)); q=a or ['entera','margenes','averias']; wav,dsk=(os.path.abspath(f'{web}/{n}') for n in ('lija-grabar-disquete.wav','lija.dsk'))
+    web=opt('--web','web'); j=int(opt('-j',3)); q=a or ['entera','margenes','averias']; wav,dsk=(os.path.abspath(f'{web}/{n}') for n in ('lemongrind-grabar-disquete.wav','lemongrind.dsk'))
     if 'entera' in q: entera(wav,dsk); cabecera(wav)
     if 'margenes' in q: margenes(wav,dsk,j)
     if 'averias' in q: averias(wav,dsk,j)

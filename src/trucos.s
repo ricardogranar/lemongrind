@@ -13,12 +13,15 @@ TR_ESP=21
 TR_OLLIE=25       ; un salto a secas, y pasar por encima de un foso
 TR_FOSO=26
 TR_PELOS=27       ; recuperar el equilibrio cuando ya se caia
-N_TR=28
+TR_LEY=28         ; saltar por encima de la patrulla (policia.s)
+N_TR=29
 M_FLIP=N_TR       ; por que se ha caido: flip a medias, agarre sin soltar, torcido, equilibrio, foso
 M_AGARRE=N_TR+1
 M_GIRO=N_TR+2
 M_EQUI=N_TR+3
 M_FOSO=N_TR+4
+M_MULTA=N_TR+5   ; lo ha pillado la patrulla
+M_FUEGO=N_TR+6   ; foso, pero de los que queman
 REPE=2            ; veces que un mismo truco suma al multiplicador dentro de un combo
 F_PRE=1           ; fases de un truco en el aire: recien pedido, flip, agarre, especial
 F_FLIP=2
@@ -285,9 +288,15 @@ cobra: lda mult
 : asl
  asl
  adc #3
+ jsr mas_esp
+ lda #SFX_COBRA
+ jsr snd
+ jmp sin_combo
+; especial += A, hasta 100
+mas_esp: clc
  adc especial
  cmp #100
- bcc :+
+ bcc @s
  lda especial
  cmp #100
  beq @ya
@@ -304,10 +313,8 @@ cobra: lda mult
 @ya: lda #250
  sta espt
  lda #100
-: sta especial
- lda #SFX_COBRA
- jsr snd
- jmp sin_combo
+@s: sta especial
+ rts
 
 ; ---- cada fotograma, tras `skater`
 trucos: VPOLL
@@ -1062,6 +1069,7 @@ inclina: lda incx,x
  rts
 csub: .byte POSE_RUEDA_SUBE,POSE_RUEDA_SUBE,POSE_RUEDA_SUBE,POSE_CUESTA_SUBE,POSE_PARED_SUBE,POSE_PARED_SUBE
 cbaj: .byte POSE_RUEDA_BAJA,POSE_RUEDA_BAJA,POSE_RUEDA_BAJA,POSE_CUESTA_BAJA,POSE_PARED_BAJA,POSE_PARED_BAJA
+.include "especiales.inc"
 incx: .byte 0,1,2,3,4,5
 incy: .byte 5,5,4,3,2,1
 
@@ -1089,14 +1097,24 @@ d_aire: ldx fase
  sta pta
  lda grc,x
  bra @cuerpo
-@esp: lsr
+@esp: ldx quien     ; A = trt/2. La peonza (Tony Jauks) cambia de dibujo cada 2 fotogramas; los demas, cada 4
+ cpx #3
+ beq :+
+ lsr
+: and #3
  clc
  adc #POSE_ESPECIAL1
  pha
+ lda quien         ; la tabla del especial, la de cada uno (especiales.inc)
+ asl
+ asl
+ sta stm
  lda trt
+ lsr
  and #3
- clc
- adc #POSE_T_FLIP1
+ ora stm
+ tax
+ lda esta,x
  sta pta
  pla
  bra @cuerpo
@@ -1268,7 +1286,7 @@ TR 4,"360 FLIP"
 TR 5,"INDY"
 TR 6,"NOSEGRAB"
 TR 7,"TAILGRAB"
-TR 8,"METODO"
+TR 8,"MeTODO"
 TR 9,"MELON"
 TR 10,"50-50"
 TR 11,"BOARDSLIDE"
@@ -1281,23 +1299,26 @@ TR 17,"GIRO 360"
 TR 18,"GIRO 540"
 TR 19,"GIRO 720"
 TR 20,"AIRE DE TUBO"
-TR 21,"CORTOCIRCUITO"
-TR 22,"HORNADA"
-TR 23,"DESVANECE"
-TR 24,"LA SIESTA"
+TR 21,"SOL Y CAnA"
+TR 22,"MANO INVISIBLE"
+TR 23,"SCRATCH"
+TR 24,"900 Y PICO"
 TR 25,"OLLIE"
 TR 26,"AL OTRO LADO"
 TR 27,"POR LOS PELOS"
-TR 28,"TORTAZO: TRUCO A MEDIAS"
-TR 29,"SUELTA ANTES LA TABLA"
-TR 30,"TORCIDO: AL SUELO"
-TR 31,"SIN EQUILIBRIO: DE MORROS"
-TR 32,"AL HOYO DE CABEZA"
+TR 28,"POR ENCIMA DE LA LEY"
+TR 29,"TORTAZO: TRUCO A MEDIAS"
+TR 30,"SUELTA ANTES LA TABLA"
+TR 31,"TORCIDO: AL SUELO"
+TR 32,"SIN EQUILIBRIO: DE MORROS"
+TR 33,"AL AGUA, PATOS"
+TR 34,"MULTA: -1.000"
+TR 35,"CUIDADO, QUE QUEMA"
 tr_lleno: .byte "ESPECIAL: ARRIBA Y TRUCO",0
-trl: .repeat N_TR+5,I
+trl: .repeat N_TR+7,I
  .byte <.ident(.sprintf("trs%d",I))
  .endrepeat
-trh: .repeat N_TR+5,I
+trh: .repeat N_TR+7,I
  .byte >.ident(.sprintf("trs%d",I))
  .endrepeat
-trp: .byte 5,5,4,10,15, 5,6,6,10,5, 5,8,8,7, 5,6, 5,15,30,50, 5, 100,100,100,100, 1,10, 5
+trp: .byte 5,5,4,10,15, 5,6,6,10,5, 5,8,8,7, 5,6, 5,15,30,50, 5, 100,100,100,100, 1,10, 5, 25   ; el ultimo, TR_LEY

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LEMONGRIND: envíalo al Apple IIe</title>
+<style>
+:root{--n:#0b0b0a;--p:#151512;--l:#34342c;--b:#f4f3ea;--g:#aaa899;--a:#ffe14a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--n);color:var(--b);font:17px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:1040px;margin:auto;padding:32px 20px 80px}
+h1{font-size:clamp(1.8rem,4.4vw,2.7rem);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h2{font-size:1.35rem;margin:0 0 14px}
+p{margin:0 0 14px;max-width:68ch}.g{color:var(--g)}
+a{color:var(--a)}
+img{display:block;width:100%;height:auto;image-rendering:pixelated}
+section{border-top:1px solid var(--l);padding:32px 0}
+ol{padding-left:24px;margin:0;max-width:68ch}li{margin:9px 0}
+code,kbd{font:600 .92em ui-monospace,Menlo,monospace;background:#24241e;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-bottom:32px}
+.dos>*,.envio>*{min-width:0}
+.ojo{border-left:3px solid var(--a);padding:2px 0 2px 14px}
+.envio{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--p);border:1px solid var(--l);border-radius:12px;padding:24px}
+button{font:700 1.15rem system-ui,sans-serif;background:var(--a);color:#1c1800;border:0;border-radius:8px;padding:16px 26px;cursor:pointer}
+button.parar{background:none;color:var(--b);border:1px solid var(--g);font-size:1rem;font-weight:600;padding:11px 18px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+[hidden]{display:none!important}
+.barra{height:12px;background:#2a2a23;border-radius:6px;overflow:hidden;margin:22px 0 8px}.barra i{display:block;height:100%;width:0;background:var(--a)}
+.t{font:600 .95rem ui-monospace,Menlo,monospace;color:var(--g)}
+.que{font-size:1.1rem;min-height:4.6em;margin:18px 0 0}
+.crt{container-type:inline-size;background:#000;border:10px solid #26261f;border-radius:14px;padding:3%}
+.crt pre{margin:0;font:600 calc(100cqw/24.4)/1.24 Menlo,ui-monospace,monospace;color:#f2f5ea;height:calc(24*1.24em);overflow:hidden}
+.pie{font-size:.92rem;margin:10px 0 0}
+table{border-collapse:collapse;width:100%}.r{overflow-x:auto}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--l);vertical-align:top}th{color:var(--g);font-weight:600}
+@media(max-width:760px){.dos,.envio{grid-template-columns:1fr}.envio{padding:16px}}
+</style></head><body><main>
+<div class="dos"><div>
+<p class="g">Por <a href="https://ricardostudio.com">ricardostudio.com</a></p>
+<h1>Envía LEMONGRIND a tu Apple IIe</h1>
+<p>Un solo audio, por el cable, hace las dos cosas: graba el juego en un disquete y lo deja listo para jugar. Dura @DURA@.</p>
+<p class="ojo">Mete el disquete <b>antes</b> de empezar. Este juego no cabe entero en la memoria: va leyendo cada sitio del disquete mientras juegas, así que primero se graba y luego se juega.</p>
+</div><img src="captura-portada.png" width="560" height="384" alt="Portada de LEMONGRIND en la pantalla del Apple IIe"></div>
+
+<section><h2>1. En el Mac</h2><ol>
+<li>Une con un cable de minijack la salida de auriculares y la <b>entrada de cassette</b> del Apple IIe (detrás). Por Bluetooth no funciona.</li>
+<li>Pon el volumen al <b>máximo</b> y activa <b>No molestar</b>: un aviso a medias estropea la grabación.</li>
+<li>Cierra lo demás que pueda sonar, y quita ecualizadores si usas alguno.</li>
+</ol></section>
+
+<section><h2>2. En el Apple IIe</h2><ol>
+<li>Enciéndelo y pulsa <kbd>CTRL</kbd>+<kbd>RESET</kbd> hasta que salga el signo <code>]</code>.</li>
+<li>Mete un disquete de 5,25" en la <b>unidad 1</b> y cierra la puerta. <b>Se borra entero.</b></li>
+<li>Con <kbd>CAPS LOCK</kbd> pulsado, escribe <code>LOAD</code> y pulsa <kbd>RETURN</kbd>. El cursor desaparece: está escuchando.</li>
+</ol></section>
+
+<section><h2>3. Envíalo</h2>
+<div class="envio"><div>
+<button id="ir" type="button">Enviar al Apple</button><button id="no" class="parar" type="button" hidden>Parar</button>
+<div class="barra"><i id="i"></i></div><span class="t" id="t"></span>
+<p class="que" id="q" role="status">Cuando el Apple esté escuchando, pulsa el botón y no toques nada más.</p>
+</div><div><div class="crt"><pre id="s" aria-label="Lo que debe verse en el Apple"></pre></div>
+<p class="g pie">Tu Apple tiene que ir poniendo esto mismo, con un segundo arriba o abajo.</p></div></div>
+</section>
+
+<section><h2>4. A jugar</h2>
+<p>Cuando ponga <code>DONE. PRESS [RETURN] TO REBOOT.</code>, pulsa <kbd>RETURN</kbd>: arranca el juego desde el disquete que acabas de grabar. Las próximas veces basta con meterlo y encender. Si tienes puesta la A2Pico arrancará ella: pulsa <kbd>CTRL</kbd>+<kbd>RESET</kbd> y escribe <code>PR#6</code>.</p>
+<div class="r"><table><thead><tr><th></th><th>Palanca</th><th>Teclado del Apple IIe</th></tr></thead><tbody>
+<tr><td>Moverse</td><td>palanca</td><td>flechas</td></tr>
+<tr><td>Salto</td><td>botón 0: mantener y soltar</td><td><kbd>Manzana abierta</kbd> o <kbd>ESPACIO</kbd></td></tr>
+<tr><td>Truco</td><td>botón 1</td><td><kbd>Manzana cerrada</kbd> o <kbd>X</kbd></td></tr>
+<tr><td>Pausa y música</td><td>los dos botones, segundo y medio en el suelo</td><td><kbd>ESC</kbd> y <kbd>M</kbd></td></tr>
+</tbody></table></div></section>
+
+<section><h2>Si algo falla</h2>
+<p>Para repetir, <b>apaga y enciende</b> el Apple y vuelve al paso 2. Con <kbd>CTRL</kbd>+<kbd>RESET</kbd> solo no basta.</p>
+<div class="r"><table><thead><tr><th>Qué ves</th><th>Qué hacer</th></tr></thead><tbody>
+<tr><td>Nada a los 30 segundos</td><td>No llega el sonido. Mira que el cable esté en la <b>entrada</b> de cassette, que el Mac saque el sonido por los auriculares y que el volumen esté al máximo.</td></tr>
+<tr><td><code>ERR</code> o <code>ERROR</code></td><td>Se ha estropeado un trozo: un aviso, un ecualizador o el volumen. Quítalo y repite. Si vuelve a pasar, baja el volumen a tres cuartos.</td></tr>
+<tr><td><code>DISK ERROR</code></td><td>No hay disquete, la puerta está abierta, está protegido contra escritura o está gastado. Prueba con otro.</td></tr>
+</tbody></table></div></section>
+
+<section><h2>Con la tarjeta A2Pico, sin cable</h2>
+<p>Copia <a href="lemongrind.po" download>lemongrind.po</a> en su memoria y elígelo como unidad 1. Para emuladores, <a href="lemongrind.dsk" download>lemongrind.dsk</a>. El audio suelto es <a href="lemongrind-grabar-disquete.wav" download>lemongrind-grabar-disquete.wav</a>.</p></section>
+</main>
+<script>
+// Pantallas del Apple segun el segundo del audio: [segundo, [filas]]. Las saca tools/pagina.py grabando un disquete en el emulador fiel
+const P=@PANTALLAS@;
+const $=n=>document.getElementById(n),a=new Audio('lemongrind-grabar-disquete.wav'),FIN=P[P.length-1][0];
+const min=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let marcha=false,cola=0;
+a.preload='auto';
+function pinta(t){
+  let k=0,n=0; while(k+1<P.length&&P[k+1][0]<=t)k++;
+  for(let i=0;i<=k;i++)if(/^LOADING DATA/.test(P[i][1].at(-1))&&!/OK$/.test(P[i][1].at(-1)))n++;
+  $('s').textContent=P[k][1].join('\n'); $('i').style.width=Math.min(100,100*t/FIN)+'%'; $('t').textContent=min(t)+' / '+min(FIN);
+  const u=P[k][1].at(-1);
+  return /^DONE/.test(u)?'Terminado. Pulsa RETURN en el Apple: arranca LEMONGRIND.':/^WRITING/.test(u)?`Graba en el disquete la parte ${n} de 5. No abras la unidad.`:n&&/^INFLATING|^CHKSUM/.test(u)?`Comprueba y descomprime la parte ${n} de 5.`:
+   /^LOADING DATA/.test(u)?`Recibe la parte ${n} de 5.`:/INSTA|^CHKSUM/.test(u)?'Te oye. Está recibiendo el programa que graba el disquete.':/LOAD$/.test(u)?'Sonando. A los 15 segundos tiene que salir LOADING INSTA-DISK. Si a los 30 no hay nada, para y mira «Si algo falla».':'Prepara el disquete: oirás moverse la unidad.'}
+function fin(texto){marcha=false;cancelAnimationFrame(cola);a.pause();$('ir').hidden=false;$('no').hidden=true;$('q').textContent=texto}
+function sigue(){                              // el Apple termina unos segundos despues que el audio: el reloj sigue hasta DONE
+  const t=a.ended?a.duration+(performance.now()-sigue.t0)/1000:a.currentTime; if(!a.ended)sigue.t0=performance.now();
+  const q=pinta(t); if(q!==$('q').textContent)$('q').textContent=q;
+  if(t>=FIN)fin(q); else cola=requestAnimationFrame(sigue)}
+$('ir').onclick=()=>{a.volume=1;a.muted=false;a.playbackRate=1;a.currentTime=0;
+  a.play().then(()=>{marcha=true;sigue.t0=performance.now();$('ir').hidden=true;$('no').hidden=false;sigue()}).catch(e=>{$('q').textContent=e.name==='NotAllowedError'?'El navegador no ha dejado sonar el audio. Pulsa otra vez.':'No encuentro el audio: tiene que estar en la misma carpeta que esta página.'})};
+$('no').onclick=()=>{fin('Parado. Para repetir, apaga y enciende el Apple y vuelve al paso 2.');pinta(0)};
+a.onpause=()=>{if(marcha&&!a.ended)$('no').onclick()};
+a.onerror=()=>fin('No encuentro el audio: tiene que estar en la misma carpeta que esta página.');
+if('mediaSession' in navigator)for(const m of ['pause','stop','seekbackward','seekforward','seekto'])try{navigator.mediaSession.setActionHandler(m,()=>{})}catch(e){}   // que una tecla multimedia no lo corte
+addEventListener('beforeunload',e=>{if(marcha)e.preventDefault()});
+pinta(0);
+</script></body></html>

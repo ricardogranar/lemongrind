@@ -384,6 +384,9 @@ n: lda #(W-1-k)*2+o
  lda .ident(.sprintf("sf%d_b%d",W,K))+1
  sta .ident(.sprintf("sf%d_e%d",W,K))+1
  .endrepeat
+ .if W>2
+ VPOLL             ; los cuerpos anchos son lo mas largo que se pinta de un tiron: que no quepa un retrazo entero sin verlo
+ .endif
  ldy #0
 row: ldx srow
  inc srow

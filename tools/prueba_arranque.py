@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arranca web/lija.dsk y web/lija.po en el emulador fiel (tools/hw, ROM real) por disquete y por dispositivo de bloques (la A2Pico), con la memoria
+"""Arranca web/lemongrind.dsk y web/lemongrind.po en el emulador fiel (tools/hw, ROM real) por disquete y por dispositivo de bloques (la A2Pico), con la memoria
 inicial de varias maneras: al encender, un Apple trae cualquier cosa. Uso: tools/prueba_arranque.py [--web DIR] [-j N]
 En cada caso: el nucleo llega exacto a memoria, la portada es la misma, se pasan los menus, se juega un rato con el mando moviendose, y
 la imagen del juego coincide punto por punto con la de los otros casos del mismo modo (si no, algo cuenta con lo que habia en la memoria). Se igualan a mano el contador
@@ -9,7 +9,7 @@ R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); os.chdir(R); sy
 from driver import Juego
 from prueba import memoria,nota,fallos,HW
 RAM=['emu','00','ff','dram','rnd1','rnd2','rnd3','rnd4']      # emu: patron de tools/emu.c; dram: el tipico de las 4164; rndN: al azar
-T=tempfile.mkdtemp(prefix='lijaarr')
+T=tempfile.mkdtemp(prefix='lgarr')
 def foto(j,k):
     f=f'{T}/{id(j)}{k}.ppm'; j.foto(f); b=open(f,'rb').read(); os.remove(f); return b
 def uno(c):
@@ -29,8 +29,8 @@ def uno(c):
     except (RuntimeError,AssertionError) as e: return False,str(e)[:150],None
 def main():
     a=sys.argv[1:]; opt=lambda k,d:(a.pop(a.index(k)+1),a.remove(k))[0] if k in a else d
-    web=opt('--web','web'); n=int(opt('-j',3)); po,dsk=f'{web}/lija.po',f'{web}/lija.dsk'
-    nota(open(po,'rb').read()==open('build/lija.po','rb').read(),'web/lija.po es el juego recien construido')
+    web=opt('--web','web'); n=int(opt('-j',3)); po,dsk=f'{web}/lemongrind.po',f'{web}/lemongrind.dsk'
+    nota(open(po,'rb').read()==open('build/lemongrind.po','rb').read(),'web/lemongrind.po es el juego recien construido')
     C=[(i,m,r,0,()) for i,m in ((dsk,'floppy'),(po,'floppy'),(po,'block')) for r in RAM]
     P=[(dsk,'floppy','rnd5',p,()) for p in range(1,6)]+[(po,'block','rnd6',p,()) for p in range(1,6)]+[(dsk,'floppy','rnd7',0,(x,)) for x in ('disk rpm 2','disk rpm -2','disk jitter 150')]
     with cf.ThreadPoolExecutor(n) as x: S=list(x.map(uno,C+P))

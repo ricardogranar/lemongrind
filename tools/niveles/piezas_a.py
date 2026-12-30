@@ -1,4 +1,4 @@
-"""Piezas de los parques 1 a 3 (solar, mercado y balneario): pincel, letras, materiales del suelo, decorados y objetos.
+"""Piezas de los sitios: pincel, letras, materiales del suelo, decorados y objetos.
 Color `c`: 0 negro, 1 blanco, 2..15 gris de Bayer (n/16) y lista de cadenas = textura que se repite, alineada al mundo.
 En lo ancho, texturas de 7 puntos de periodo (columnas iguales = scroll gratis); el gris de Bayer, solo en cosas pequenas y en el fondo."""
 from PIL import Image,ImageDraw

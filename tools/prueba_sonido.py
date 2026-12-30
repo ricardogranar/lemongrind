@@ -25,7 +25,7 @@ def en_partida(base=0,quieto=False):
     g=Juego().entra(0); g.po(0x2E0,0x60)
     h,s=g.a('hud'),g.a('snd'); c=[0xAD,BUZ&255,BUZ>>8,0xF0,6,0x9C,BUZ&255,BUZ>>8,0x20,s&255,s>>8,0x4C,h&255,h>>8]
     for i,b in enumerate(c): g.po(0x2C0+i,b)
-    g.po(BUZ,0); llama(g,'hud',0x2C0); g.po('mus_on',base); g.cuadros(6); return g
+    g.po(BUZ,0); llama(g,'hud',0x2C0); g.po('mus_on',base); g.cuadros(20); return g      # 20: que acabe el pitido del YA
 def portada():
     print('PORTADA'); V,G,filas=musica.partitura(); g=en_portada(); g.hasta('evento'); g.c('wav0'); c0=g.regs()['cyc']; FI=1000; T=[c0]
     for i in range(16): g.c(f'cyc {int(filas*5*TF/16)-20000}'); g.regs(); g.hasta('evento'); T.append(g.regs()['cyc'])

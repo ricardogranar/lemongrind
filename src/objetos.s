@@ -22,6 +22,7 @@ ob_tv: .res NTRO  ; vida de cada trozo
 OBV=*-obv
 ob_cer: .res NCER ; desplazamientos en OBJS de los que estan cerca
 ob_i: .res 1
+ob_j: .res 1
 ob_fin: .res 1    ; objetos*6
 ob_zona: .res 1   ; ultima zona anunciada
 ob_ts: .res 1     ; dibujo de los trozos
@@ -35,15 +36,15 @@ ob_vy: .res NTRO
 ob_neg: .byte 0   ; 1 = chapas y gato en negro (parques de dia)
 ob_umb: .byte 0,$50,0, 0,$50,$04        ; 5.000 y 45.000
  .byte 0,0,$01, 0,0,$06                 ; 10.000 y 60.000
- .byte 0,$50,$01, 0,$50,$07             ; 15.000 y 75.000
+ .byte 0,$50,$01, 0,$50,$06             ; 15.000 y 65.000
  .byte 0,$50,$01, 0,0,$07               ; 15.000 y 70.000
  .byte 0,0,$02, 0,0,$09                 ; 20.000 y 90.000
- .byte 0,$50,$02, 0,0,$12               ; 25.000 y 120.000 (el jurado, en hud.s, tiene que quedar entre las dos)
+ .byte 0,$50,$02, 0,0,$10               ; 25.000 y 100.000 (el jurado, en hud.s, tiene que quedar entre las dos)
 ob_bit: .byte 1,2,4,8,16
 ob_ml: .byte <ob_m0,<ob_m1,<ob_m2,<ob_m3,<ob_g0,<ob_g1,<ob_g2,<ob_g3,<ob_g4,<ob_g5   ; el gato, uno por parque
 ob_mh: .byte >ob_m0,>ob_m1,>ob_m2,>ob_m3,>ob_g0,>ob_g1,>ob_g2,>ob_g3,>ob_g4,>ob_g5
-ob_cl: .byte <ob_mc,<ob_mr
-ob_ch: .byte >ob_mc,>ob_mr
+ob_cl: .byte <ob_mc,<ob_mr,<ob_mo
+ob_ch: .byte >ob_mc,>ob_mr,>ob_mo
 ob_vxi: .byte <-3,0,3
 ob_vyi: .byte <-5,<-7,<-6
 ob_m0: .byte "CONSEGUIDO: PUNTOS",0
@@ -52,12 +53,13 @@ ob_m2: .byte "CONSEGUIDO: 5 CHAPAS",0
 ob_m3: .byte "CONSEGUIDO: TODO ROTO",0
 ob_mc: .byte "0 DE 5 CHAPAS",0
 ob_mr: .byte "0 DE 5 A TROZOS",0
-ob_g0: .byte "CONSEGUIDO: GATO TUERCA",0
+ob_mo: .byte "0 DE 5 GAMBERRADAS: +500",0   ; Odin
+ob_g0: .byte "CONSEGUIDO: GATO LIMoN",0
 ob_g1: .byte "CONSEGUIDO: GATA SARDINA",0
-ob_g2: .byte "CONSEGUIDO: GATO CLORO",0
-ob_g3: .byte "CONSEGUIDO: GATA TEJA",0
-ob_g4: .byte "CONSEGUIDO: GATO TORNO",0
-ob_g5: .byte "CONSEGUIDO: GATA CHURRA",0
+ob_g2: .byte "CONSEGUIDO: GATA MEIGA",0
+ob_g3: .byte "CONSEGUIDO: GATA LAMPREA",0
+ob_g4: .byte "CONSEGUIDO: GATO GRUMETE",0
+ob_g5: .byte "CONSEGUIDO: GATO RAVACHOL",0
 
 .segment "LC"
 ; cambia una columna: p0 = primera fila en el mundo, p1 = copia (avanza 8). Devuelve en A el TOP que tenia
@@ -85,12 +87,11 @@ ob_top: sta $C003  ; TOP de la columna Y
  lda A_TOP,y
  sta $C002
  rts
-; de noche, chapas, gato y patinador son blancos con filo negro; con el cielo claro, al reves (dato = dato EOR opaco), que si no, no se ven.
-; ob_neg dice como estan los de este modulo; el paquete del patinador lleva su propia marca, a cero cuando viene del disco
-SPN=SPT+127
+; de noche, chapas y gato son blancos con filo negro; con el cielo claro, al reves (dato = dato EOR opaco). ob_neg dice como estan.
+; El patinador y la patrulla no cambian: su filo ya los recorta sobre blanco, y asi las caras son claras y la gorra de G.RICH, negra tambien de dia
 ob_tono: lda LVO+5
  cmp ob_neg
- beq @p
+ beq @x
  sta ob_neg
  ldx #162-2
 @n: .repeat 2,I    ; 324 octetos seguidos: tres chapas y tres gatos
@@ -103,52 +104,11 @@ ob_tono: lda LVO+5
  dex
  cpx #<-2
  bne @n
- lda LVO+5
-@p: cmp SPN
- beq @x
- sta SPN
- stz p1            ; las poses iguales comparten dibujo, siempre uno ya visto: solo se tocan las que van mas alla del ultimo
- stz p1+1
- ldx #0
-@l: lda p1
- cmp SPT,x
- lda p1+1
- sbc SPT+128,x
- bcs @s
- lda SPT,x
- sta p0
- sta p1
- lda SPT+128,x
- sta p0+1
- sta p1+1
- lda (p0)
- asl
- sta t0
- ldy #1
- lda (p0),y
- tay
- lda #4
- clc
-: adc t0            ; octetos: 4 + ancho*2*alto (menos de 256)
- dey
- bne :-
- sta t0
- ldy #4
-@o: lda (p0),y
- iny
- eor (p0),y
- sta (p0),y
- iny
- cpy t0
- bne @o
-@s: inx
- cpx #POSE_T_LADO+1
- bne @l
 @x: rts
 .assert S_GATO3+64=S_CHAPA1+324,lderror,"ob_tono cuenta con que los dibujos vayan seguidos"
 
 .segment "CODE"
-ob_init: ldx #OBV-1
+ob_init: ldx #OBV-1      ; todo a cero, tambien la lista de la partida anterior
 : stz obv,x
  dex
  bpl :-
@@ -331,48 +291,61 @@ ob_sucia: lda dmax,y
 
 ; ---- cada fotograma: que hay cerca y que toca el patinador
 objetos: VPOLL
+ lda frame         ; un fotograma se busca en toda la tabla; al otro vale la misma lista, que lleva margen
+ lsr
+ bcs @lis
  stz ob_ncer
- ldx #0
- bra @l
-@nx: txa
- clc
- adc #6
- tax
-@l: cpx ob_fin
- bne :+
- jmp ob_cifras
-: lda OBJS,x
- bmi @nx
- lda OBJS+5,x      ; cerca = de 4 columnas antes de la pantalla a 4 despues
  sec
- sbc cam
- clc
- adc #4
+ lda cam           ; cerca = de 4 columnas antes de la pantalla a 4 despues
+ sbc #4
+ sta t0
+ lda ob_fin
+ sec
+ sbc #6
+ bcc @fin
+@l: tax            ; 22 ciclos por cada uno que esta lejos
+ lda OBJS+5,x
+ sec
+ sbc t0
  cmp #48
- bcs @nx
+ bcc @si
+@nx: txa
+ sbc #6            ; C=1
+ bcs @l
+@lis: ldy ob_ncer
+@p: dey
+ bmi @fin
+ ldx ob_cer,y
+ lda OBJS,x
+ bmi @p
+ sec               ; t0 = distancia al patinador
+ lda OBJS+1,x
+ sbc pxl
+ sta t0
+ lda OBJS+2,x
+ and #7
+ sbc pxh
+ beq :+
+ inc
+ bne @p
+ lda t0
+ eor #$FF
+ sta t0
+: sty ob_j
+ stx ob_i
+ jsr ob_toca
+ ldy ob_j
+ bra @p
+@fin: jmp ob_cifras
+@si: lda OBJS,x
+ bmi :+
  ldy ob_ncer
  cpy #NCER
  bcs :+
  txa
  sta ob_cer,y
  inc ob_ncer
-: sec               ; t0 = distancia al patinador
- lda OBJS+1,x
- sbc pxl
- tay
- lda OBJS+2,x
- and #7
- sbc pxh
- beq :+
- inc
- bne @nx
- tya
- eor #$FF
- tay
-: sty t0
- stx ob_i
- jsr ob_toca
- ldx ob_i
+: sec
  bra @nx
 
 ob_toca: lda OBJS,x
@@ -399,7 +372,14 @@ ob_cuenta: inc n_chapas-2,x
  adc #SFX_CHAPA-2
  jsr snd
  plx
- lda n_chapas-2,x
+ cpx #3
+ bne :+
+ lda quien         ; Odin, el gamberro: cobra por romper y la patrulla se entera
+ bne :+
+ phx
+ jsr po_gam
+ plx
+: lda n_chapas-2,x
  cmp #5
  bcc :+
  jsr ob_meta
@@ -408,7 +388,13 @@ ob_cuenta: inc n_chapas-2,x
 : ora #'0'
  sta ob_mc
  sta ob_mr
- ldy ob_ch-2,x
+ sta ob_mo
+ cpx #3
+ bne :+
+ ldy quien
+ bne :+
+ inx
+: ldy ob_ch-2,x
  lda ob_cl-2,x
 ; mensaje A/Y para el marcador: se ve medio segundo como poco, y no tapa al de un objetivo
 ob_di: ldx msgp

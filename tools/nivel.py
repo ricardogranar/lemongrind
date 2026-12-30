@@ -1,4 +1,4 @@
-"""Herramienta de niveles de LIJA. Un nivel es un lienzo de 1792x144 puntos (256 columnas de 7) mas su suelo, sus railes y sus objetos.
+"""Herramienta de niveles de LEMONGRIND. Un nivel es un lienzo de 1792x144 puntos (256 columnas de 7) mas su suelo, sus railes y sus objetos.
 
 Coordenadas: x 0..1791 hacia la derecha, y 0..143 hacia ABAJO (fila de campo). El suelo base esta en y=BASE (128).
 Colores: 1 = blanco (encendido), 0 = negro. Lo no pintado deja ver el fondo lejano, que no se mueve.

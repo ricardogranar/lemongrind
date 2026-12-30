@@ -51,11 +51,11 @@ m_mar: .res 1     ; resumen: 1 = marca nueva del parque
 m_tec: .res 1     ; clave: 1 = la ultima letra vino del teclado; 2 = el aviso de error esta a la vista
 .define SEG_MENUS "MENUC" ; "CODE" si se prefiere todo residente (1,9 KB mas en MAIN)
 .include "menus.inc" ; MT_xxx y MI_xxx (tools/portada.py)
-.ifdef P_CHISPA
-P_PATIN0=P_CHISPA ; paquetes seguidos: los cuatro patinadores y los seis parques
+.ifdef P_ODIN
+P_PATIN0=P_ODIN   ; paquetes seguidos: los cuatro patinadores y los seis parques
 .endif
-.ifdef P_SOLAR
-P_PARQUE0=P_SOLAR
+.ifdef P_MOLLABAO
+P_PARQUE0=P_MOLLABAO
 .endif
 .macro TXT s
  lda #<(s)
@@ -156,7 +156,7 @@ a_visible: lda #2
  sta tpag
  rts
 .segment "LC"
-; lija lo que se ve hasta borrarlo y deja a la vista la pagina 1, en negro
+; muele lo que se ve hasta borrarlo y deja a la vista la pagina 1, en negro
 limpia: jsr a_visible
  ldx #2
 @p: lda tpag
@@ -313,7 +313,7 @@ pide_menus: lda m_menu
  lda m_cover
  bne @p
  jsr di            ; el titulo de la pantalla que venga lo tapa
- .byte 1,2,4,"VOLVIENDO AL BARRIO...",0
+ .byte 1,2,4,"UN CAFe Y VOLVEMOS...",0
 @p: lda #P_MENUS
  jsr loadpkg
  lda #1
@@ -401,7 +401,7 @@ menu:
 .ifdef mus_fin
  jsr mus_fin
 .endif
-@l: lda estado     ; cada estado empieza con la pantalla lijada, salvo el primero, que va encima de la portada
+@l: lda estado     ; cada estado empieza con la pantalla molida, salvo el primero, que va encima de la portada
  bne :+
  lda m_cover
  bne @v
@@ -444,21 +444,39 @@ carga: lda quien
  cmp #2
  bne :+
  jsr di
- .byte 1,11,60,"JUGADOR ",0
+ .byte 1,15,60,"JUGADOR ",0
  lda pq_t
  clc
  adc #'1'
  jsr tput
-: ldx #11
+: ldx parque       ; el sitio, centrado
+ lda npl,x
+ clc
+ adc #21
+ sec
+ sbc npl+1,x
+ tax
  lda #80
  jsr en
  lda parque
  jsr nompar
  lda m_menu
  beq :+
- lda rnd           ; un consejo mientras tanto
+ ldx #10           ; su pueblo
+ lda #100
+ jsr en
+ lda #<MT_LUGAR
+ sta p1
+ lda #>MT_LUGAR
+ sta p1+1
+ lda parque
+ asl
+ tay
+ jsr tpt
+ lda rnd           ; y un consejo mientras tanto: de 0 a MT_NCONS-1, todos con las mismas papeletas
  eor frame
- and #7
+ ldx #MT_NCONS
+ jsr mul
  asl
  tay
  lda #<MT_CONS
@@ -501,16 +519,16 @@ nom10: tax
  NN .set NN+1
 .endmacro
 NN .set 0
-nom_par: NOM "EL SOLAR"
- NOM "EL MERCADO"
- NOM "BALNEARIO"
- NOM "AZOTEAS"
- NOM "EL METRO"
- NOM "LA VERBENA"
- NOM "LA CHISPA"
- NOM "TOCHO"
- NOM "NIEBLA"
- NOM "DON PACO"
+nom_par: NOM "MOLLABAO"
+ NOM "EL PUERTO"
+ NOM "PORTOCELO"
+ NOM "EL LeREZ"
+ NOM "LA ALAMEDA"
+ NOM "LA PEREGRINA"
+ NOM "ODiN"
+ NOM "IAGO"
+ NOM "G.RICH"
+ NOM "TONY JAUKS"
 npl: .repeat 10,I
  .byte .ident(.sprintf("np%d",I))-nom_par
  .endrepeat
@@ -658,12 +676,12 @@ resumen: jsr mus_fin
  lda m_mar
  beq @nr
  jsr di
- .byte 1,5,67,2," {ReCORD DEL PARQUE! ",0
+ .byte 1,5,67,2," {MARCA DEL SITIO! ",0
  lda #SFX_ESPECIAL
  jsr snd
  bra @ob
 @nr: jsr di
- .byte 1,5,67,"ReCORD ",0
+ .byte 1,5,67,"MARCA ",0
  lda parque
  jsr drec
  jsr txtnum
@@ -722,7 +740,7 @@ resumen: jsr mus_fin
  lda parque
  cmp #5
  bne :+
- jsr jur_cmp       ; ¿ganada la verbena?
+ jsr jur_cmp       ; ¿ganada la Peregrina?
  bcs @fin
 : lda m_sig
  sta parque
@@ -768,7 +786,7 @@ res_sig: lda parque
  eor #3            ; 0, 1 o 2 -> 3, 2 o 1
  pha
  jsr di
- .byte 1,5,146,"PARA ABRIR ",0
+ .byte 1,4,146,"PARA ABRIR ",0
  ldx parque
  inx
  txa
@@ -796,9 +814,47 @@ res_sig: lda parque
  txa
  jmp nom10
 @x: rts
-; y que dice el alcalde
+; y la patrulla: multas y esquinazos si los ha habido; si no, segun los puntos. Caben 32 letras: "LA LOCAL: 2 MULTAS, 3 ESQUINAZOS"
 res_alc: jsr di
- .byte 1,5,157,"EL ALCALDE ",0
+ .byte 1,5,157,"LA LOCAL",0
+ lda po_mul
+ ora po_esq
+ beq @pts
+ lda #':'
+ jsr tput
+ lda po_mul
+ beq @esq
+ jsr @num
+ jsr di
+ .byte " MULTA",0
+ lda po_mul
+ jsr @ese
+ lda po_esq
+ beq @sab
+ lda #','
+ jsr tput
+@esq: lda po_esq
+ jsr @num
+ jsr di
+ .byte " ESQUINAZO",0
+ lda po_esq
+ jsr @ese
+ lda po_mul
+ bne @r
+ jsr di
+ .byte ". {OLe!",0
+@r: rts
+@sab: jsr di
+ .byte ". QUe SABLAZO.",0
+ rts
+@num: inc tcol
+ ora #'0'
+ jmp tput
+@ese: cmp #2
+ bcc @r
+ lda #'S'
+ jmp tput
+@pts: inc tcol
  lda obj_hechos
  lsr
  lsr
@@ -807,20 +863,21 @@ res_alc: jsr di
  lsr
  bcs @2            ; puntos
  lda puntos+1
- ora puntos+2
  cmp #$10
+ lda puntos+2
+ sbc #0
  bcs @1
  jsr di
  .byte "NI SE HA DESPERTADO.",0
  rts
 @1: jsr di
- .byte "SE ASOMA AL BALCoN.",0
+ .byte "SE ASOMA A LA ESQUINA.",0
  rts
 @2: jsr di
  .byte "HA PEDIDO TU NOMBRE.",0
  rts
 @3: jsr di
- .byte "HA PEDIDO TILA.",0
+ .byte "HA PEDIDO REFUERZOS.",0
  rts
 .segment "CODE"
 ; ---------------- pique: turnos de 20 s; quien no supera el combo del otro se lleva una letra
@@ -863,7 +920,7 @@ pique: jsr a_visible
  sta pq_meta,x
  dex
  bpl :-
- bra @sig
+ jmp @sig
 @letra: ldx pq_t
  inc pq_l,x
  stz pq_meta
@@ -877,22 +934,25 @@ pique: jsr a_visible
  lda pq_l,x
  sta t5
  ldx #0
-: lda lija,x
+: lda letras,x
  phx
  jsr tput
  plx
  inx
  cpx t5
  bne :-
- cpx #4
+ cpx #5
  bne @sig
- lda pq_t          ; ---- se acabo
+ lda pq_t          ; ---- se acabo. En dos renglones: detras de TONY JAUKS no cabe
  eor #1
  sta pq_t
  lda #110
  jsr @linea
  jsr di
- .byte 1,18,110,"GANA EL PIQUE",0
+ .byte 1,9,98,2," GANA EL PIQUE ",0
+ ldx #9
+ lda #122
+ jsr en
  stz pq_l
  stz pq_l+1
  lda #SFX_ESPECIAL
@@ -909,16 +969,16 @@ pique: jsr a_visible
  lda #110
  jsr @linea
  jsr di
- .byte 1,9,122,"TE TOCA.",0
-@boton: jsr calma
+ .byte 1,9,122,"TE TOCA. ",0
+@boton: jsr calma   ; y detras de lo que haya
  jsr di
- .byte 1,18,122,"PULSA SALTO",0
+ .byte "PULSA SALTO",0
 : jsr tic
  and #M_SI
  beq :-
  lda #1
  rts
-; en la fila A: "1 LA CHISPA "
+; en la fila A: "1 G.RICH "
 @linea: ldx #9
  jsr en
  lda pq_t
@@ -994,7 +1054,7 @@ e_modo: jsr cubre
 @m: lda #E_MANDOS
  rts
 
-; ---------------- mandos: dos laminas; SALTO pasa a la siguiente y TRUCO vuelve
+; ---------------- mandos: tres laminas; SALTO pasa a la siguiente y TRUCO vuelve
 e_mandos: stz m_cur
 @l: lda #<MT_MANDOS
  sta p1
@@ -1010,7 +1070,8 @@ e_mandos: stz m_cur
  and #M_NO
  bne @x
  lda m_cur
- bne @x
+ cmp #2
+ bcs @x
  inc m_cur
  jsr limpia
  bra @l
@@ -1019,7 +1080,7 @@ e_mandos: stz m_cur
 
 ; ---------------- patinador: arriba/abajo eligen renglon; izquierda/derecha cambian de patinador o quitan y ponen mejoras
 ; Al moverse solo se pinta el nombre. Lo demas va detras, a trozos de menos de 40 ms (m_pin), y entre uno y otro se mira el mando: si no, se
-; pierden los toques rapidos
+; pierden los toques rapidos. Cada renglon se escribe encima del anterior y se borra lo que sobre a su derecha: ni parpadea ni deja restos
 e_rival: lda #1
  bra :+
 e_patin: lda #0
@@ -1037,17 +1098,30 @@ e_patin: lda #0
  ldx pq_t
  lda pq_q,x
  sta quien
-@todo: ldx #17
- lda #28
- jsr en
- lda #0
- ldx #23
+@todo: lda #0      ; el nombre entero
  ldy #16
- jsr trec
- lda #2
- sta tmod
+ jsr ficha
+ ldx #34           ; cual de los cuatro es
+ lda #8
+ jsr en
  lda quien
- jsr nompat
+ clc
+ adc #'1'
+ jsr tput
+ lda modo          ; y de donde sale: Tony Jauks (3) no es de Lemonglade. En el pique, ahi pone que jugador elige
+ cmp #2
+ beq :+
+ lda #<MT_CASA
+ sta p1
+ lda #>MT_CASA
+ sta p1+1
+ lda quien         ; 0-2 -> 0; 3 -> 2
+ inc
+ lsr
+ and #2
+ tay
+ jsr tpt
+:
  lda #1
  sta m_pin
 @cur: lda #'f'      ; ---- marca del renglon
@@ -1073,10 +1147,14 @@ e_patin: lda #0
  lda quien
  bcc :+
  dec
+ bpl :++
+ lda #3
  bra :++
 : inc
-: and #3
- sta quien
+ cmp #4
+ bcc :+
+ lda #0
+: sta quien
  bra @todo
 @va: and #M_SI
  bne @si
@@ -1099,11 +1177,11 @@ e_patin: lda #0
  dec mejoras-1,x
  bra @med
 @mas: jsr libres
- beq @cur
+ beq @cur1
  ldx m_fil
  lda mejoras-1,x
  cmp #10
- bcs @cur
+ bcs @cur1
  inc mejoras-1,x
 @med: lda m_pin     ; las barras, otra vez; si faltaba algo de antes, tambien
  beq :+
@@ -1111,7 +1189,8 @@ e_patin: lda #0
  bcc :++
 : lda #5
  sta m_pin
-: jmp @cur
+:
+@cur1: jmp @cur
 @si: ldx pq_t
  lda quien
  sta pq_q,x
@@ -1134,7 +1213,7 @@ e_patin: lda #0
 : lda #E_MODO
  rts
 @marca: pha
- lda #15
+ lda #13
  sta tcol
  lda m_fil
  dec
@@ -1144,16 +1223,16 @@ e_patin: lda #0
 @fila: bmi :+       ; renglon A (0-3; -1 = el nombre) -> tfil
  sta tfil
  asl
+ asl
  adc tfil
  asl
- asl
- adc #84
+ adc #73
  sta tfil
  rts
-: lda #32
+: lda #28
  sta tfil
  rts
-; ---- lo que va detras: 1 retrato; 2-4 quien es; 5-8 las barras; 9 su especial
+; ---- lo que va detras: 1 retrato; 2-4 quien es; 5-8 las barras; 9-14 especial, habilidad, que hace y su historia
 @pinta: ldx m_pin
  inc m_pin
  dex
@@ -1162,19 +1241,19 @@ e_patin: lda #0
  bcc @lin
  cpx #8
  bcc @bar
+ cpx #13
+ bne :+
  stz m_pin
- lda #<MT_ESPE
- sta p1
- lda #>MT_ESPE
- sta p1+1
- lda quien
- asl
- tay
- jmp tpt
-@ret: lda #28
- sta tfil
- lda #2
- sta tcol
+: dex
+ dex
+ dex
+ dex
+@lin: txa
+ ldy #8
+ jmp ficha
+@ret: ldx #1
+ lda #24
+ jsr en
  stz ts
  lda quien         ; $1200/4 = $480 cada uno
  asl
@@ -1191,43 +1270,20 @@ e_patin: lda #0
  ldx #12
  ldy #96
  jmp timg
-@lin: stx t5        ; renglon X (1-3)
- txa
- asl
- asl
- adc t5
- asl
- adc #38
- ldx #17
- jsr en
- lda #0
- ldx #23
- ldy #9
- jsr trec
- lda t5
- dec
- clc
- adc quien
- adc quien
- adc quien
- asl
- tay
- lda #<MT_QUIEN
- sta p1
- lda #>MT_QUIEN
- sta p1+1
- jmp tpt
 @bar: txa           ; lo propio, rayado; lo ganado, macizo
  sbc #3            ; C=0: menos 4
  sta t5
- bne :+
+ bne :++
+ lda #1
+ sta tbor
  jsr libres
- ldx #31
- lda #134
- jsr en
+ beq :+
+ lda #$7F          ; si queda alguno, que se vea
+ sta tinv
+: TXT MT_LIBRES
  lda m_lib
  jsr n99
-: lda #27
+: lda #26
  sta tcol
  lda t5
  jsr @fila
@@ -1246,12 +1302,36 @@ e_patin: lda #0
  jsr rep
 : lda #'_'
  ldx tcol
- cpx #40
- bcs @r
+ cpx #39
+ bcs :+
  jsr tput
  bra :-
-@r: rts
-fuer: .byte 3,0,2,1
+: rts
+fuer=fuerte
+; cadena A (0-9) de su ficha, y en negro lo que quede a la derecha en Y filas
+ficha: phy
+ asl
+ ldy quien         ; veinte octetos por patinador
+ beq :++
+: clc
+ adc #20
+ dey
+ bne :-
+: tay
+ lda #<MT_FICHA
+ sta p1
+ lda #>MT_FICHA
+ sta p1+1
+ jsr tpt
+ ply
+borde: lda #40
+ sec
+ sbc tcol
+ beq :+
+ tax
+ lda #0
+ jmp trec
+: rts
 ; A veces el signo Y
 rep: tax
  beq @r
@@ -1352,12 +1432,29 @@ e_parque: TXT MT_PARQUE
  adc #28
  sta tfil
  rts
-; ---- 1 y 2, la postal, rayada si esta cerrado; 3-7, los objetivos; 8, el record; 9, el jurado
+; ---- 1 y 2, la postal, rayada si esta cerrado; 3, el pueblo; 4, como es; 5-9, los objetivos; 10, el record; 11, el jurado
 @pinta: ldx m_pin
  inc m_pin
  cpx #3
- bcs @txt
- stx t5
+ bcc @post
+ beq @lug
+ cpx #4
+ bne @txt
+ lda #<MT_COMO
+ ldx #>MT_COMO
+ bra :+
+@lug: ldx #19
+ lda #104
+ jsr en
+ lda #<MT_LUGAR
+ ldx #>MT_LUGAR
+: sta p1
+ stx p1+1
+ lda m_cur
+ asl
+ tay
+ jmp tpt
+@post: stx t5
  ldx m_cur
  ldy #$7F
  jsr abierto
@@ -1368,7 +1465,7 @@ e_parque: TXT MT_PARQUE
  sta ts
  lda MT_POSH,x
  sta ts+1
- lda #28
+ lda #24
  lsr t5
  bcs :+
  lda ts            ; la segunda mitad
@@ -1377,29 +1474,29 @@ e_parque: TXT MT_PARQUE
  lda ts+1
  adc #>800
  sta ts+1
- lda #68
+ lda #64
 : ldx #19
  jsr en
  ldx #20
  ldy #40
  jmp timg
-@txt: cpx #8
+@txt: cpx #10
  bcc :+
  jmp @fin
 :
  txa               ; renglon 0-4
- sbc #2            ; C=0: menos 3
+ sbc #4            ; C=0: menos 5
  sta t5
  asl
  asl
- adc t5
  asl
- adc #114
+ adc t5
+ adc #127
  ldx #0
  jsr en
  lda #0
  ldx #40
- ldy #10
+ ldy #8
  jsr trec
  ldx m_cur
  jsr abierto
@@ -1419,12 +1516,12 @@ e_parque: TXT MT_PARQUE
  dex
  beq :+
  inc
-: ldx #2
+: ldx #1
  stx tcol
  asl
  tay
  jmp tpt
-@obj: lda #2        ; su marca, lo que hay que hacer y, en los dos primeros, la cifra
+@obj: lda #1        ; su marca, lo que hay que hacer y, en los dos primeros, la cifra
  sta tcol
  ldy t5
  ldx m_cur
@@ -1464,13 +1561,9 @@ e_parque: TXT MT_PARQUE
  sta parque
 @r: rts
 @fin: bne @jur
- ldx #0            ; el record
- lda #164
- jsr en
- lda #0
- ldx #40
- ldy #14
- jsr trec
+ ldx #20           ; el record, a la derecha de la clave
+ lda #183
+ jsr @bor
  ldx m_cur
  jsr abierto
  bcc @r
@@ -1481,6 +1574,9 @@ e_parque: TXT MT_PARQUE
  jsr drec
  jmp txtnum
 @jur: stz m_pin
+ ldx #0
+ lda #172
+ jsr @bor
  lda modo
  bne @r
  ldx m_cur
@@ -1492,6 +1588,9 @@ e_parque: TXT MT_PARQUE
  lda #<jurado
  ldx #>jurado
  jmp txtnum
+@bor: jsr en        ; de la columna X al borde, en la fila A
+ ldy #8
+ jmp borde
 ; ---- teclearla, o elegir letras con la palanca
 e_clave: TXT MT_CLAVE
  ldx #31
@@ -1523,7 +1622,7 @@ e_clave: TXT MT_CLAVE
  beq :+
  stz m_tec
  stz tcol
- lda #176
+ lda #165
  sta tfil
  lda #0
  ldx #40
