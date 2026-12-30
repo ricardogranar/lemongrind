@@ -1,4 +1,4 @@
-"""Piezas de los parques 4 a 6 (azoteas, metro y verbena): un lienzo comodo sobre el mundo o el fondo, letras propias y dibujos sueltos.
+"""Mas piezas de los sitios: un lienzo comodo sobre el mundo o el fondo, letras propias y dibujos sueltos.
 En las estampas: '#' blanco, '.' negro, ' ' no se pinta."""
 import math
 import numpy as np

@@ -1,4 +1,4 @@
-"""Musica y efectos de LIJA (todo compuesto para el juego) -> build/musica.inc, que incluye src/sonido.s.
+"""Musica y efectos de LEMONGRIND (todo compuesto para el juego) -> build/musica.inc, que incluye src/sonido.s.
 Uso: tools/musica.py, o musica.genera() desde recursos.incluidos().
 Portada, notacion por compas (entre |): nota[octava]/semicorcheas ('#' sostenido, 'r' silencio, sin /n = la ultima duracion), @x cambia de
 instrumento, %Bm = rasgueo del acorde. Percusion: un signo por semicorchea."""
@@ -17,7 +17,7 @@ ARP=dict(fijo=([(0,0)],0),vib=([(0,0)]*14+[(0,0),(0,7),(0,14),(0,14),(0,7),(0,0)
   quin=([(0,0),(7,0),(12,0)],0))
 INS=dict(v=('voz','vib'),M=('ras','may'),m=('ras','men'),b=('bajo','fijo'),q=('pot','quin'),s=('suave','vib'),p=('palma','quin'))
 ACO={'Bm':'@m b4','A':'@M a4','G':'@M g4','F#':'@M f#4','D':'@M d5','C':'@M c5','F#m':'@m f#4','Em':'@m e4','GG':'@M g5'}
-# ---------- LA VERBENA DEL ASFALTO: estrofa ska en si menor por cadencia andaluza; estribillo punk en re con el do natural de paso
+# ---------- la cancion: estrofa ska en si menor por cadencia andaluza; estribillo punk en re con el do natural de paso
 R4=lambda a:f'r/2 %{a}/2 r/2 %{a}/2 r/2 %{a}/2 r/2 %{a}/2 |'
 W=lambda *n:'@b '+' '.join(f'{x}/2' for x in n)+' |'
 SKA,SKA2='k.h.s.h.k.k.s.h.','k.h.s.h.k.k.s.ss'
@@ -124,7 +124,10 @@ SFX=[('OLLIE',3,[R(15,9,n=40)+T(240,520),T(520,900,d=.3)]),
  ('GATO',7,[T(420,560,d=.2),T(580,760,d=.25),T(780,840,d=.3),T(840,820,d=.3),T(800,700,d=.25),T(680,540,d=.2),T(520,420,d=.12)]),
  ('ESPECIAL',6,[A(*x,d=d) for x,d in ((('b4','d5','f#5'),.5),(('d5','f#5','b5'),.5),(('f#5','b5','d6'),.5),(('b5','d6','f#6'),.5))]+[T(hz('b5'),hz('b6')),T(hz('b5'),hz('b6'),d=.25),T(hz('b5'),hz('b6'),d=.1)]),
  ('MENU',2,[T(hz('f#5'),d=.3,n=7)+CALLA]),
- ('TIEMPO',5,[T(hz('a5'),d=.4),T(hz('a5'),d=.2)])]
+ ('TIEMPO',5,[T(hz('a5'),d=.4),T(hz('a5'),d=.2)]),
+ ('SIRENA',6,[T(hz(n),d=d) for n in ('a5','d5')*2 for d in (.5,.5,.4,.3)]),                          # la de dos tonos, dos veces
+ ('GRITO',7,[T(420,900,d=.35),T(900,1150,d=.3),T(1150,1050,d=.3),T(1050,1180,d=.3),T(1180,1020,d=.3),T(1000,700,d=.25),T(680,420,d=.15)]),
+ ('SILBATO',2,[T(2350,2600,d=.4),T(2600,2350,d=.4),T(2350,2600,d=.25)])]
 ROCE=[R(k,m=0x60) for k in (13,14.5,12,16)]
 # base ritmica: golpes, notas (el bajo, en la octava que ese rato permite oir) y rasgueos
 RG=dict(k=T(400,190,d=.5,n=2)+CALLA,s=R(15,10,n=75)+CALLA,h=R(17,n=22)+CALLA)

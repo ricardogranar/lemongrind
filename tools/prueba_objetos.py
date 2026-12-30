@@ -7,6 +7,7 @@ import os,sys,shutil,subprocess,tempfile,random
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); SAL=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else None
 NIVEL='''
 from nivel import *
+FOTO=(300,56)
 def crea():
     c=%d; n=Nivel('PRUEBA',c); n.zonas=[]
     n.curva(28,72,BASE,84,-1); n.suelo(0,84,28,84)
@@ -33,15 +34,15 @@ def crea():
         x+=w
     return n
 '''
-PARQUE=('solar','mercado')                               # de noche y de dia: la pista de pruebas ocupa el sitio de estos dos parques
+PARQUE=('mollabao','puerto')                               # de noche y de dia: la pista de pruebas ocupa el sitio de estos dos parques
 def monta():
-    D=tempfile.mkdtemp(prefix='lija-ob-'); C=D+'/j'; shutil.copytree(R,C,ignore=shutil.ignore_patterns('.git','t','wav','web','v','__pycache__'))
+    D=tempfile.mkdtemp(prefix='lemongrind-ob-'); C=D+'/j'; shutil.copytree(R,C,ignore=shutil.ignore_patterns('.git','t','wav','web','v','__pycache__'))
     for i,p in enumerate(PARQUE): open(f'{C}/tools/niveles/{p}.py','w').write(NIVEL%i)
     r=subprocess.run([sys.executable,'tools/construye.py'],cwd=C,capture_output=True,text=True); assert not r.returncode,r.stdout+r.stderr
     return D,C
 def juega(C,cielo):
     from driver import Juego,mosaico
-    m=os.environ.get('MODO','block'); g=Juego(m,emu='build/hw/emuhw' if m=='floppy' else None).entra(cielo); mal=[]
+    m=os.environ.get('MODO','block'); g=Juego(m,emu='build/hw/emuhw' if m=='floppy' else None).entra(cielo,1); mal=[]            # con Iago, y sin que salga la patrulla: lo suyo y las gamberradas de Odin, en prueba_policia.py
     for v in ('puntos','combo'): [g.po(g.a(v)+i,0) for i in range(3)]
     def ok(n,c,x=''): print('  ',"bien" if c else "MAL ",n,x); c or mal.append(n)
     def mem(): g.c('dumpmem m.bin'); g.regs(); b=open('m.bin','rb').read(); return b[:65536],b[65536:131072]
@@ -68,14 +69,14 @@ def juega(C,cielo):
     def va(x,y,v=3,st=0):
         g.hasta('bucle'); g.mando(der=1)
         for n,w in (('pxl',x&255),('pxh',x>>8),('pyl',y+64),('st',st),('vsl',0),('vsh',v),('vxh',v),('vyl',0),('vyh',0),('vert',0),('cam',max(0,min(216,x//7-13)))): g.po(n,w)
-    co=[]; cd=[]; ct=[]; fs=[]; de=0; GATO=('CONSEGUIDO: GATO TUERCA','CONSEGUIDO: GATA SARDINA')[cielo]
+    co=[]; cd=[]; ct=[]; fs=[]; de=0; GATO=('CONSEGUIDO: GATO LIMoN','CONSEGUIDO: GATA SARDINA')[cielo]
     def anda(k,jit=None):          # k fotogramas midiendo y comparando la pantalla
         nonlocal de
         for i in range(k):
-            g.hasta('bucle',90); t=g.regs()['cyc']; g.hasta('objetos',90); a=g.regs()['cyc']; g.hasta('camera'); co.append(g.regs()['cyc']-a)
+            g.hasta('bucle',90); g.po('po_e',255); t=g.regs()['cyc']; g.hasta('objetos',90); a=g.regs()['cyc']; g.hasta('camera'); co.append(g.regs()['cyc']-a)
             g.hasta('render')
             if jit: g.po('cam',jit(i))
-            g.hasta('ob_dibuja'); a=g.regs()['cyc']; g.hasta('dibuja'); cd.append(g.regs()['cyc']-a)
+            g.hasta('ob_dibuja'); a=g.regs()['cyc']; g.hasta('po_dibuja'); cd.append(g.regs()['cyc']-a)
             g.hasta('flip'); i>1 and ct.append(g.regs()['cyc']-t); e=casa(); de+=e>0   # los dos primeros, tras el salto, repintan toda la pantalla: no cuentan
             if e: print('     pantalla distinta:',e,'octetos, px',g.w('pxl'),'cam',g.pk('cam'))
     def foto():
@@ -109,12 +110,10 @@ def juega(C,cielo):
     g.po('modo',1); reinicia(); va(1340,104,3); anda(20); ok('en el modo libre el gato solo se presenta, y nada es un objetivo',texto()==GATO[12:] and est()[3]==0,(texto(),est())); pts(u[3:]); ok('ni las cifras',est()[2:]==(16,0),est()); pts([0,0,0])
     g.po('modo',2); reinicia(); va(90,128); anda(30); ok('en el pique se rompe, pero no hay chapas',est()[0]==0<est()[1],est()); va(1340,104); anda(18); ok('ni gato',est()[2]==0); foto(); g.po('modo',0)
     q=[]
-    def dib():                                                 # chapas y gato (324 octetos seguidos) y las poses del patinador: pares opaco, dato
-        P=g.pk(0x9800,0x2800); H=sorted({P[i]+256*P[i+128]-0x9800 for i in range(63) if P[i+128]}); L=g.pk('S_CHAPA1',324); L=[(a^127,b) for a,b in zip(L[::2],L[1::2])]
-        for h in H: n=P[h]*P[h+1]; L+=zip(P[h+4:h+4+2*n:2],P[h+5:h+5+2*n:2])
-        return L
+    def dib():                                                 # chapas y gato (324 octetos seguidos): pares opaco, dato; y el paquete del patinador con la patrulla
+        L=g.pk('S_CHAPA1',324); return [(a^127,b) for a,b in zip(L[::2],L[1::2])],g.pk(0x9800,0x2800)
     for v in (cielo,1-cielo,cielo): g.po(g.a('LVO')+5,v); reinicia(); q.append(dib())
-    ok('chapas, gato y patinador cambian de color con el cielo, y vuelven',q[0]==q[2] and all(a==c and d==a^b for (a,b),(c,d) in zip(q[0],q[1])),f'{len(q[0])} octetos de dibujo')
+    ok('chapas y gato cambian de color con el cielo, y vuelven; patinador y patrulla, siempre igual',q[0]==q[2] and q[0][1]==q[1][1] and all(a==c and d==a^b for (a,b),(c,d) in zip(q[0][0],q[1][0])))
     ok('ob_dibuja en 4.500 ciclos',max(cd)<=4500,f'media {sum(cd)//len(cd)}, max {max(cd)}'); print(f'       objetos: media {sum(co)//len(co)}, max {max(co)} (al romper); fotograma entero: media {sum(ct)//len(ct)}, max {max(ct)} de 40560')
     if SAL: mosaico(fs,f'{SAL}/objetos{cielo}.png',3); [os.remove(f) for f in fs]
     g.cierra(); return mal

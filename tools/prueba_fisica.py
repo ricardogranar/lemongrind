@@ -42,7 +42,7 @@ class Pista(Juego):
         a=s.w('msg'); return bytes(s.pk(a,20)).split(b'\0')[0].decode('ascii','replace') if a else ''
     def paso(s,k=1,hasta=None,**m):
         """k fotogramas con ese mando (o hasta que se cumpla algo). -> lista de estados"""
-        s.pal(**m); R=[]
+        s.pal(**m); R=[]; s.po('po_st',0); s.po('po_e',255)      # sin patrulla de por medio: tiene su propia prueba
         for i in range(k):
             s.hasta('bucle',60); s.n+=1; e=s.e(); R.append(e)
             if V: print(' '.join(f'{a}={v:.2f}' if isinstance(v,float) else f'{a}={v}' for a,v in e.items()))
@@ -98,7 +98,7 @@ def flips(g):
 def agarres(g):
     """Los cinco agarres: mantener suma; soltar antes de caer. Sin soltar, al suelo"""
     o=[]
-    for d,n,p in (({}, 'INDY',100),(dict(der=1),'NOSEGRAB',120),(dict(izq=1),'TAILGRAB',120),(dict(arr=1),'METODO',200),(dict(aba=1),'MELON',100)):
+    for d,n,p in (({}, 'INDY',100),(dict(der=1),'NOSEGRAB',120),(dict(izq=1),'TAILGRAB',120),(dict(arr=1),'MeTODO',200),(dict(aba=1),'MELON',100)):
         al_aire(g); m={k:0 for k in d}; g.paso(1,truco=1,**d); g.paso(8,truco=1); R=cae_en(g); assert R[-1]['st']==ROLL,(n,R[-1]); assert g.msg()==n,(g.msg(),n); assert R[-1]['combo']>=p+10,R[-1]; o.append(f"{n} {R[-1]['combo']}")
     al_aire(g); R=cae_en(g,truco=1); assert R[-1]['st']==BAIL,R[-1]
     return ', '.join(o)
@@ -159,7 +159,9 @@ def equilibrio(g):
 def pelos(g):
     """Enderezarse cuando ya casi se caia da truco, y no cuenta como el manual ni como la postura"""
     g.pon(1100,4.5); g.paso(8,salto=1); g.paso(4); g.paso(20,salto=1,hasta=lambda e:e['st']==GRIND); a=g.e(); g.po('equi',38); g.po('eqv',0); g.po(g.a('eqv')+1,0); R=g.paso(1,salto=1,izq=1); assert R[-1]['mult']==a['mult']
-    g.po('pxl',1190&255); R=g.paso(30,salto=1,izq=1,hasta=lambda e:e['mult']>a['mult']); assert R[-1]['st']==GRIND and g.msg()=='POR LOS PELOS' and R[-1]['mult']==a['mult']+1 and R[-1]['combo']>=a['combo']+100,(R[-1],g.msg()); return f'desde 38, en {len(R)} fotogramas'
+    R=[]                                                       # lo que tarda depende del azar: cada 10 fotogramas, otra vez al principio del rail
+    while len(R)<60 and not(R and R[-1]['mult']>a['mult']): g.po('pxl',1190&255); g.po(g.a('pxl')+1,1190>>8); R+=g.paso(10,salto=1,izq=1,hasta=lambda e:e['mult']>a['mult'])
+    assert R[-1]['st']==GRIND and g.msg()=='POR LOS PELOS' and R[-1]['mult']==a['mult']+1 and R[-1]['combo']>=a['combo']+100,(R[-1],g.msg()); return f'desde 38, en {len(R)} fotogramas'
 @prueba_
 def especial_lleno(g):
     """Al llenarse el medidor se dice como se usa"""
@@ -187,7 +189,7 @@ def cobro(g):
 def especial(g):
     """Con el medidor lleno, arriba + boton 1 en el aire. Se vacia al caer y baja solo"""
     o=[]
-    for q,n in enumerate(('CORTOCIRCUITO','HORNADA','DESVANECE','LA SIESTA')):
+    for q,n in enumerate(('SOL Y CAnA','MANO INVISIBLE','SCRATCH','900 Y PICO')):
         al_aire(g); g.po('especial',100); g.po('espt',50); g.po('quien',q); g.paso(1,truco=1,arr=1); assert g.msg()==n,g.msg(); R=cae_en(g); assert R[-1]['st']==ROLL and R[-1]['combo']==2000 and R[-1]['esp']<50,R[-1]
     g.po('quien',0); g.pon(600,0); g.po('especial',50); g.po('espt',0); R=g.paso(65); assert 47<=R[-1]['esp']<=48,R[-1]
     al_aire(g); g.po('especial',90); R=cae_en(g,truco=1); assert R[-1]['esp']==0
@@ -218,7 +220,7 @@ def foso_cruzado(g):
         hueco(275,290); g.pon(1050,5.5); g.paso(9,salto=1); R=g.paso(40,hasta=lambda e:e['st']!=AIR and e['px']>1100); R=g.paso(1); assert R[-1]['st']==ROLL and g.msg()=='AL OTRO LADO' and (R[-1]['mult'],R[-1]['combo'])==(1,200),(R[-1],g.msg())
         g.nivel(); hueco(230,260); o=[]
         for x in (640,664,688):                       # se anda hasta el borde despacio: el ultimo sitio seguro tambien queda lejos
-            g.pon(x,3); R=g.paso(200,der=1,hasta=lambda e:e['st']==BAIL); assert R[-1]['st']==BAIL and g.msg()=='AL HOYO DE CABEZA',g.msg(); R=g.paso(60,hasta=lambda e:e['st']==ROLL); d=920-R[-1]['px']; assert R[-1]['st']==ROLL and d>=64 and R[-1]['face']==0,(d,R[-1]); o.append(d)
+            g.pon(x,3); R=g.paso(200,der=1,hasta=lambda e:e['st']==BAIL); assert R[-1]['st']==BAIL and g.msg()=='AL AGUA, PATOS',g.msg(); R=g.paso(60,hasta=lambda e:e['st']==ROLL); d=920-R[-1]['px']; assert R[-1]['st']==ROLL and d>=64 and R[-1]['face']==0,(d,R[-1]); o.append(d)
             R=g.paso(80,der=1,hasta=lambda e:e['px']>905 or e['st']!=ROLL); assert R[-1]['vs']>=2.5,('sin carrerilla para saltarlo',R[-1])
         return f'reaparece a {o} puntos del borde'
     finally: g.nivel()

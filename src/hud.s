@@ -46,7 +46,6 @@ p_bo: .res 1      ; fotogramas en el suelo con los dos botones apretados: a los 
 HVN=*-hvar
 h_msn: .res 1
 h_mp: .res 2
-h_pc: .res 3      ; puntos al empezar el combo
 p_fr: .res 1      ; reloj: fotogramas del segundo
 p_cta: .res 1     ; cuenta atras
 p_sal: .res 1     ; por que se acaba: 0 tiempo, 1 repetir, 2 salir
@@ -550,21 +549,16 @@ h_met: lda modo
  tax
  jmp h1p
 @x: rts
-h_pal: .byte "META   LOCOS  JURADO ReCORD SUPERA        "
+h_pal: .byte "META   LOCOS  JURADO MARCA  SUPERA        "
 
 ; ---------------- combo por multiplicador; al acabar, lo cobrado un rato
 h_mar: lda mult
  beq @no
  ldx h_mu
- bne :+            ; empieza: con cuantos puntos
+ bne :+            ; empieza
  sta h_mu
  lda #45           ; lo cobrado se vera 3,6 s
  sta h_ct
- ldx #2
-@g: lda puntos,x
- sta h_pc,x
- dex
- bpl @g
 : lda #<combo
  ldx #>combo
  jsr hnumax
@@ -603,14 +597,8 @@ h_mar: lda mult
 @no: lda h_mu      ; se acaba de terminar: ¿cobrado o perdido?
  beq :+
  stz h_mu
- lda puntos
- eor h_pc
- bne :+
- lda puntos+1
- eor h_pc+1
- bne :+
- lda puntos+2
- eor h_pc+2
+ lda st            ; los puntos no lo dicen: tambien suben por un esquinazo o una gamberrada
+ cmp #S_BAIL
  bne :+
  stz h_ct
 : lda h_ct
@@ -662,7 +650,7 @@ h_cual: lda modo
  lsr
  lda #0
  bcc @r
- lda parque        ; en la verbena, entre medias esta el jurado
+ lda parque        ; en la Peregrina, entre medias esta el jurado
  cmp #5
  bne :+
  jsr jur_cmp
@@ -788,10 +776,10 @@ hud_init: lda $C054 ; main.s empieza a dibujar en la 2: que se vea la 1
  ldx pq_t          ; pique: las letras del que juega
  lda pq_l,x
  sta t0
- ldx #3
+ ldx #4
 : phx
  cpx t0
- lda lija,x
+ lda letras,x
  bcc :+
  lda #'-'
 : pha
@@ -839,7 +827,7 @@ hud_init: lda $C054 ; main.s empieza a dibujar en la 2: que se vea la 1
  rts
 @min: .byte 2,0,0
 @seg: .byte 0,0,$20
-lija: .byte "LIJA"
+letras: .byte "LEMON"   ; las del pique
 hs_fijo: .byte 1,24,7,6,10,$18,1,24,0,"ESPECIAL",0 ; la barra antes: su fila de aire pisa la ultima del rotulo
 hs_bar: .byte 1,35,0,"$%&*@",0
 hs_lib: .byte 1,7,4,"ESC:PAUSA",0

@@ -266,7 +266,7 @@ mejo: lda mejoras,x
  rts
 : pla
  rts
-fuerte: .byte 3,0,2,1
+fuerte: .byte 2,1,0,3       ; Odin, equilibrio; Iago, salto; G.RICH, velocidad; Jauks, giro
 param: ldx #0      ; velocidad
  jsr mejo
  sta t0
@@ -884,7 +884,9 @@ muros: lda vxh
  bcc @s            ; va por encima
  cmp #7
  bcs choque
- lda st            ; escalon pequeño: se sube
+ lda st            ; escalon pequeño: se sube, salvo el que va tirado por el suelo, que se quedaria flotando
+ beq @s
+ cmp #S_BAIL
  beq @s
  lda (p0),y
  sta pyl
@@ -1474,8 +1476,12 @@ s_grind: lda rlp
 ; ---- por los suelos
 al_foso: lda #1
  sta enf
- ldx #M_FOSO
- jsr cae
+ ldx #M_FOSO       ; al agua, menos en Portocelo, que son hogueras
+ lda parque
+ cmp #2
+ bne :+
+ ldx #M_FUEGO
+: jsr cae
  stz stt
  rts
 s_bail: lda enf     ; crch = 1: ya ha tocado suelo en esta caida
@@ -1531,24 +1537,25 @@ s_bail: lda enf     ; crch = 1: ya ha tocado suelo en esta caida
  bcc @x
 @pie: stz vsl
  stz vsh
+ stz blq           ; se levanta con el mando entero: lo que siga apretado vuelve a contar
  stz crch
  stz vert
  stz enf
  stz taire
  lda #S_ROLL
  jmp setst
-@foso: lda stt     ; desaparece, la camara va volviendo, y otra vez en pie
+@foso: lda stt     ; desaparece, la camara salta al sitio seguro, y otra vez en pie
  cmp #4
  bcc @x
  bne :+
- lda seg2
+ lda seg1          ; el ultimo sitio seguro
  sta pxl
- lda seg2+1
+ lda seg1+1
  sta pxh
  stz pxf
  stz vxl
  stz vxh
- rts
+ jmp cam_ini       ; la camara, de golpe: si estaba lejos, volvia a marcha normal y se jugaba un rato sin verse
 : cmp #14
  bcc @x
  cmp #40

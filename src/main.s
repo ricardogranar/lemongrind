@@ -1,4 +1,4 @@
-; LIJA - juego de patinar para Apple IIe Enhanced (128 KB). Mapa y normas: docs/ARQUITECTURA.md
+; LEMONGRIND - juego de patinar para Apple IIe Enhanced (128 KB). Mapa y normas: docs/ARQUITECTURA.md
 .setcpu "65C02"
 .feature string_escapes
 .include "zp.inc"
@@ -15,6 +15,7 @@ start: jmp entrada
 .include "skater.s"
 .include "trucos.s"
 .include "objetos.s"
+.include "policia.s"
 .include "texto.s"
 .include "hud.s"
 .include "sonido.s"
@@ -73,6 +74,7 @@ turno: jsr carga
  jsr sk_init
  jsr tr_init
  jsr ob_init
+ jsr po_init
  jsr hud_init
  jsr redraw_all
  lda #1
@@ -87,11 +89,13 @@ bucle: jsr input
  jsr skater
  jsr trucos
  jsr objetos
+ jsr policia
 quieto: jsr camera
  VPOLL
  jsr render
  VPOLL
  jsr ob_dibuja
+ jsr po_dibuja
  jsr dibuja
  jsr hud
  inc frame

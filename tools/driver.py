@@ -2,7 +2,7 @@
 import os,re,subprocess
 CPS=1015625
 class Juego:
-    def __init__(s,modo='block',img='build/lija.po',emu=None,args=()):
+    def __init__(s,modo='block',img='build/lemongrind.po',emu=None,args=()):
         s.L={n:int(a,16) for a,n in re.findall(r'al ([0-9A-F]{6}) \.(\w+)',open('build/main.lbl').read())}
         for f in ('src/zp.inc','src/skater.s','src/sprite.s','src/render.s'): s.L.update({n:int(a,16) for n,a in re.findall(r'^(\w+)=\$([0-9A-Fa-f]+)\s*(?:;.*)?$',open(f).read(),re.M)})
         s.p=subprocess.Popen([emu or os.environ.get('EMU','build/emu'),img,modo,*args],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)

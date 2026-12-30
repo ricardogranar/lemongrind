@@ -1,11 +1,11 @@
 """Que se carga del disco (paquetes) y que se ensambla con el juego (incluidos)."""
 import importlib
 def nivel(n): return importlib.import_module(n).crea()
-PARQUES=['solar','mercado','balneario','azoteas','metro','verbena']
+PARQUES=['mollabao','puerto','portocelo','lerez','alameda','peregrina']
 def paquetes():
     from construye import paquete_nivel
-    import patinadores as pa, portada
-    return portada.paquetes()+[(q,[(0,0x9800,pa.paquete(q))]) for q in pa.CLAVES]+[(p.upper(),paquete_nivel(nivel(p))) for p in PARQUES]
+    import patinadores as pa, policia, portada
+    return portada.paquetes()+[(q,[(0,0x9800,pa.paquete(q).ljust(pa.MAXP,b'\0')+policia.paquete())]) for q in pa.CLAVES]+[(p.upper(),paquete_nivel(nivel(p))) for p in PARQUES]
 def incluidos():
     import objetos_sprites,musica,fuente; objetos_sprites.genera(); musica.genera(); fuente.genera()
     from poses import POSES

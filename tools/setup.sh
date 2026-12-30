@@ -30,5 +30,5 @@ if [ ! -f emulador/index.html ]; then
   cp "$W/a2ts/LICENSE" emulador/LICENSE-Apple2TS.txt
 fi
 [ -f build/hw/apple2e_enh.rom ] || $PY tools/hw/getroms.py    # las ROM que usa el emulador de pruebas; se quedan en build/hw, fuera de git
-[ -f web/lija.dsk ] || $PY tools/entrega.py
+[ -f web/lemongrind.dsk ] || $PY tools/entrega.py
 echo "Listo. Doble clic en JUGAR.command para jugar."

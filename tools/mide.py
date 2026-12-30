@@ -1,12 +1,14 @@
 """Ciclos por fotograma (de `bucle` a `flip`) en los seis parques a la vez, ida y vuelta. Presupuesto: 40560 (2 campos PAL).
-Uso: tools/mide.py [parques...] ; deja capturas en build/t/mide_<parque>_<n>.ppm"""
+Uso: tools/mide.py [parques...] [-p: con la patrulla] ; deja capturas en build/t/mide_<parque>_<n>.ppm"""
 import sys; sys.path.insert(0,'tools')
 from concurrent.futures import ProcessPoolExecutor
 from driver import *
-N=['solar','mercado','balneario','azoteas','metro','verbena']
+from recursos import PARQUES as N
+p_='-p' in sys.argv
 def parque(p,n=600):
     g=Juego().entra(p,quien=p%4); T=[]; der=1; X=[]; quieto=0
     for i in range(n):
+        if i%300==150 and p_: g.po('po_e',0)                    # con la patrulla detras la mitad del tiempo
         x=g.w('pxl'); X.append(x)
         if x>1700: der=0
         elif x<90: der=1
@@ -17,6 +19,6 @@ def parque(p,n=600):
     g.cierra(); c=sorted(t[0] for t in T); peor=sorted(T,reverse=True)[:3]
     return f'{N[p]:10s} media {sum(c)//n} p95 {c[int(n*.95)]} max {c[-1]}; tarde {sum(v>40560 for v in c)}/{n}; x {min(X)}-{max(X)}; racha parado {quieto}; peores {peor}'
 if __name__=='__main__':
-    P=[N.index(a) for a in sys.argv[1:]] or list(range(6))
+    P=[N.index(a) for a in sys.argv[1:] if a!='-p'] or list(range(6))
     with ProcessPoolExecutor(min(6,os.cpu_count() or 2)) as ex:
         for l in ex.map(parque,P): print(l,flush=True)
