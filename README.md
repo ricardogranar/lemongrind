@@ -14,21 +14,21 @@ Peregrina, con la Policía Local detrás. El nombre junta Lemonglade con *grind*
 
 ## Jugar ahora
 
-**En el navegador, sin instalar nada: [▶ abrir LEMONGRIND](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Flija%2Fmain%2Fweb%2Flemongrind.dsk)**
+**En el navegador, sin instalar nada: [▶ abrir LEMONGRIND](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Flemongrind%2Fmain%2Fweb%2Flemongrind.dsk)**
 
 Es un Apple IIe de mentira ([Apple2TS](https://github.com/ct6502/apple2ts)). La portada tarda unos diez segundos. Haz clic en la pantalla para que
 suene. Flechas para moverte, `ESPACIO` para saltar, `X` para los trucos y `ESC` para la pausa.
 
-**En un Apple IIe de verdad, por el cable de sonido:** [descarga el proyecto](https://github.com/ricardogranar/lija/archive/refs/heads/main.zip), descomprímelo y haz
+**En un Apple IIe de verdad, por el cable de sonido:** [descarga el proyecto](https://github.com/ricardogranar/lemongrind/archive/refs/heads/main.zip), descomprímelo y haz
 doble clic en `web/index.html`. Esa página le manda el juego al Apple como si fuera una cinta, lo graba en un disquete y te va diciendo qué tiene que salir
 en la pantalla. Los detalles, en [Llevarlo al Apple IIe](#llevarlo-al-apple-iie).
 
-**En otro emulador o en una tarjeta:** el disco es [`lemongrind.dsk`](https://github.com/ricardogranar/lija/raw/main/web/lemongrind.dsk) o, para la A2Pico y
-similares, [`lemongrind.po`](https://github.com/ricardogranar/lija/raw/main/web/lemongrind.po).
+**En otro emulador o en una tarjeta:** el disco es [`lemongrind.dsk`](https://github.com/ricardogranar/lemongrind/raw/main/web/lemongrind.dsk) o, para la A2Pico y
+similares, [`lemongrind.po`](https://github.com/ricardogranar/lemongrind/raw/main/web/lemongrind.po).
 
 > **In English:** LEMONGRIND is an original skateboarding game for the 128 KB Apple IIe Enhanced, set in Marín and Pontevedra (Galicia, Spain). The game
-> is in Spanish. [Play it in your browser](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Flija%2Fmain%2Fweb%2Flemongrind.dsk), or
-> [download the project](https://github.com/ricardogranar/lija/archive/refs/heads/main.zip) and open `web/index.html` to send it to a real Apple IIe through the cassette
+> is in Spanish. [Play it in your browser](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Flemongrind%2Fmain%2Fweb%2Flemongrind.dsk), or
+> [download the project](https://github.com/ricardogranar/lemongrind/archive/refs/heads/main.zip) and open `web/index.html` to send it to a real Apple IIe through the cassette
 > input, which writes it to a 5.25" floppy.
 
 ## Jugar en el Mac sin internet
